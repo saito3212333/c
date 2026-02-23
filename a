@@ -1,0 +1,59 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#     "pygwalker",
+#     "pandas",
+#     "seaborn",
+# ]
+# ///
+
+import pandas as pd
+import pygwalker as pyg
+import seaborn as sns
+import os
+
+# --- 設定項目 ---
+DATA_FILE = "data.csv"
+CONFIG_FILE = "config.json"
+OUTPUT_HTML = "report.html"
+
+print(pyg.__version__)
+
+def main():
+    # 1. サンプルデータ (Titanic) の作成・読み込み
+    if not os.path.exists(DATA_FILE):
+        print(f"Creating sample data: {DATA_FILE}...")
+        df_sample = sns.load_dataset('titanic')
+        df_sample.to_csv(DATA_FILE, index=False)
+
+    df = pd.read_csv(DATA_FILE)
+
+    # 2. グラフ設計（インタラクティブ画面）
+    # ※ JupyterやVS CodeのNotebook上で実行すると画面が出ます。
+    # ここでグラフを作ると、config.jsonに設定が自動保存されます。
+    print("UIを起動します。グラフをデザインしてください...")
+    walker = pyg.walk(df, i18n_lang='ja', spec=CONFIG_FILE)
+
+    # 3. HTMLファイルとして書き出し
+    # config.jsonが存在する場合のみ実行されます
+    if os.path.exists(CONFIG_FILE):
+        print(f"Generating HTML report: {OUTPUT_HTML}...")
+
+        # i18n_lang='ja' をここにも追加します
+        html_content = pyg.to_html(
+            df,
+            spec=CONFIG_FILE,
+            online=True,
+            i18n_lang='ja',  # これでHTML側も日本語になります
+            default_tab="dashboard"    # 開いた時に最初からダッシュボードを表示
+        )
+
+        with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
+            f.write(html_content)
+    else:
+        print("【注意】config.jsonが見つかりません。UI上でグラフを一度保存してください。")
+
+if __name__ == "__main__":
+    main()
+
+
